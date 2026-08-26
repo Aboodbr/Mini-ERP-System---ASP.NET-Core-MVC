@@ -17,7 +17,7 @@ namespace Mini_Erp_Using_asp.net.Data.Configurations
             builder.Property(p => p.CostPrice).HasColumnType("decimal(18,2)");
             builder.Property(p => p.SellingPrice).HasColumnType("decimal(18,2)");
 
-           //relation product with category
+           // Configure the one-to-many relationship explicitly.
             builder.HasOne(p => p.Category)
                    .WithMany(c => c.Products)
                    .HasForeignKey(p => p.CategoryId)

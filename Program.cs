@@ -17,20 +17,11 @@ namespace Mini_Erp_Usnig_asp.net
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            // =========================================================
-            // Database Configuration
-            // =========================================================
-
             var connectionString =
                 builder.Configuration.GetConnectionString("DefaultConnection");
 
             builder.Services.AddDbContext<ApplicationDbContext>(options =>
                 options.UseSqlServer(connectionString));
-
-
-            // =========================================================
-            // ASP.NET Core Identity
-            // =========================================================
 
             builder.Services
             .AddIdentity<IdentityUser, IdentityRole>(options =>
@@ -46,45 +37,21 @@ namespace Mini_Erp_Usnig_asp.net
             .AddDefaultUI() 
             .AddDefaultTokenProviders();
 
-
-            // =========================================================
-            // Identity Cookie Configuration
-            // =========================================================
-
             builder.Services.ConfigureApplicationCookie(options =>
             {
                 options.LoginPath = "/Identity/Account/Login";
                 options.AccessDeniedPath = "/Identity/Account/AccessDenied";
             });
 
-
-            // =========================================================
-            // MVC and Razor Pages
-            // =========================================================
             builder.Services.AddHttpContextAccessor();
             builder.Services.AddControllersWithViews();
             builder.Services.AddRazorPages();
-
-
-            // =========================================================
-            // Generic Repository
-            // =========================================================
 
             builder.Services.AddScoped(
                 typeof(IGenericRepository<>),
                 typeof(GenericRepository<>));
 
-
-            // =========================================================
-            // Unit of Work
-            // =========================================================
-
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
-
-
-            // =========================================================
-            // Business Services
-            // =========================================================
 
             builder.Services.AddScoped<ISalesService, SalesService >();
 
@@ -94,17 +61,7 @@ namespace Mini_Erp_Usnig_asp.net
 
             builder.Services.AddScoped<IPurchaseReturnService, PurchaseReturnService>();
 
-
-            // =========================================================
-            // Build Application
-            // =========================================================
-
             var app = builder.Build();
-
-
-            // =========================================================
-            // HTTP Request Pipeline
-            // =========================================================
 
             if (!app.Environment.IsDevelopment())
             {
@@ -123,26 +80,11 @@ namespace Mini_Erp_Usnig_asp.net
 
             app.UseAuthorization();
 
-
-            // =========================================================
-            // Razor Pages
-            // =========================================================
-
             app.MapRazorPages();
-
-
-            // =========================================================
-            // MVC Routing
-            // =========================================================
 
             app.MapControllerRoute(
                 name: "default",
                 pattern: "{controller=Home}/{action=Index}/{id?}");
-
-
-            // =========================================================
-            // Database Migration & Application Seed
-            // =========================================================
 
             using (var scope = app.Services.CreateScope())
             {
@@ -150,19 +92,9 @@ namespace Mini_Erp_Usnig_asp.net
                     scope.ServiceProvider
                         .GetRequiredService<ApplicationDbContext>();
 
-
-                // -----------------------------------------------------
-                // Apply Pending Migrations
-                // -----------------------------------------------------
-
-                context.Database.Migrate();
-
-
-                // -----------------------------------------------------
-                // Customer Seed
-                // -----------------------------------------------------
-
-                if (!context.Customers.Any())
+            context.Database.Migrate();
+// Seed default customer if none exists.
+if (!context.Customers.Any())
                 {
                     context.Customers.Add(new Customer
                     {
@@ -174,13 +106,8 @@ namespace Mini_Erp_Usnig_asp.net
 
                     context.SaveChanges();
                 }
-
-
-                // -----------------------------------------------------
-                // Category Seed
-                // -----------------------------------------------------
-
-                Category? category =
+// Seed default category if none exists.
+            Category? category =
                     context.Categories.FirstOrDefault();
 
                 if (category == null)
@@ -195,13 +122,8 @@ namespace Mini_Erp_Usnig_asp.net
 
                     context.SaveChanges();
                 }
-
-
-                // -----------------------------------------------------
-                // Products Seed
-                // -----------------------------------------------------
-
-                if (!context.Products.Any())
+// Seed default products if none exist.
+if (!context.Products.Any())
                 {
                     context.Products.AddRange(
                         new Product
@@ -229,13 +151,8 @@ namespace Mini_Erp_Usnig_asp.net
 
                     context.SaveChanges();
                 }
-
-
-                // -----------------------------------------------------
-                // Supplier Seed
-                // -----------------------------------------------------
-
-                if (!context.Suppliers.Any())
+// Seed default supplier if none exists.
+if (!context.Suppliers.Any())
                 {
                     context.Suppliers.Add(new Supplier
                     {
@@ -249,11 +166,6 @@ namespace Mini_Erp_Usnig_asp.net
                 }
             }
 
-
-            // =========================================================
-            // Identity Seed
-            // =========================================================
-
             using (var scope = app.Services.CreateScope())
             {
                 var services = scope.ServiceProvider;
@@ -265,29 +177,18 @@ namespace Mini_Erp_Usnig_asp.net
 
                     var roleManager =
                         services.GetRequiredService<RoleManager<IdentityRole>>();
-
-
-                    // -------------------------------------------------
-                    // Create Admin Role
-                    // -------------------------------------------------
-
-                    string[] roleNames = { "Admin", "Sales", "Purchases", "Storekeeper" };
+// Provision default application roles.
+string[] roleNames = { "Admin", "Sales", "Purchases", "Storekeeper" };
 
                     foreach (var roleName in roleNames)
                     {
-                        // التأكد من عدم وجود الصلاحية قبل إنشائها
                         if (!await roleManager.RoleExistsAsync(roleName))
                         {
                             await roleManager.CreateAsync(new IdentityRole(roleName));
                         }
                     }
-
-
-                    // -------------------------------------------------
-                    // Create Default Admin User
-                    // -------------------------------------------------
-
-                    var adminEmail = "admin@erp.com";
+// Provision default administrator account.
+var adminEmail = "admin@erp.com";
 
                     var adminUser =
                         await userManager.FindByEmailAsync(adminEmail);
@@ -340,11 +241,6 @@ namespace Mini_Erp_Usnig_asp.net
                         $"An error occurred while seeding Identity data: {ex.Message}");
                 }
             }
-
-
-            // =========================================================
-            // Run Application
-            // =========================================================
 
             await app.RunAsync();
         }

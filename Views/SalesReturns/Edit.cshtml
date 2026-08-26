@@ -11,10 +11,10 @@
     </div>
     <div class="card-body">
 
-        <!-- Form action changed to Edit -->
+
         <form asp-action="Edit" method="post" id="invoiceForm">
 
-            <!-- Hidden ID field is required for Edit -->
+
             <input type="hidden" asp-for="Id" />
 
             <div asp-validation-summary="All" class="text-danger"></div>
@@ -47,7 +47,7 @@
                     </tr>
                 </thead>
                 <tbody id="itemsBody">
-                    <!-- Render existing items -->
+
                     @if (Model.Items != null && Model.Items.Any())
                     {
                         int index = 0;

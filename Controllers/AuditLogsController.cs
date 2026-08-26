@@ -14,7 +14,7 @@ namespace Mini_Erp_Usnig_asp.net.Controllers
     public class AuditLogsController : Controller
     {
         private readonly IUnitOfWork _unitOfWork;
-        private readonly UserManager<IdentityUser> _userManager; // إضافة مدير المستخدمين
+        private readonly UserManager<IdentityUser> _userManager;
 
         public AuditLogsController(IUnitOfWork unitOfWork, UserManager<IdentityUser> userManager)
         {

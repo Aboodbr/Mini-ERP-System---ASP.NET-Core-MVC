@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Mini_Erp_Usnig_asp.net.Controllers
 {
-    [Authorize(Roles = "Admin, Purchases")] // 🔒 حماية للمشتريات والإدارة
+    [Authorize(Roles = "Admin, Purchases")] // Restrict supplier management to users responsible for purchasing operations or administrative privileges.
     public class SuppliersController : Controller
     {
         private readonly IUnitOfWork _unitOfWork;

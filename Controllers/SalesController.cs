@@ -21,17 +21,13 @@ namespace Mini_Erp_Using_asp.net.Controllers
             _salesService = salesService;
             _unitOfWork = unitOfWork;
         }
-
-        // ==================== GET: Index ====================
         [HttpGet]
         public async Task<IActionResult> Index()
         {
-            // Eager loading Customer data
+
             var invoices = await _unitOfWork.SaleInvoices.GetAllAsync(includeProperties: "Customer");
             return View(invoices.OrderByDescending(i => i.InvoiceDate));
         }
-
-        // ==================== GET: Details ====================
         [HttpGet]
         public async Task<IActionResult> Details(int id)
         {
@@ -45,16 +41,12 @@ namespace Mini_Erp_Using_asp.net.Controllers
             if (invoice == null) return NotFound();
             return View(invoice);
         }
-
-        // ==================== GET: Create ====================
         [HttpGet]
         public async Task<IActionResult> Create()
         {
             await LoadDropdowns();
             return View(new CreateSalesInvoiceViewModel());
         }
-
-        // ==================== POST: Create ====================
         [HttpPost]
         public async Task<IActionResult> Create(CreateSalesInvoiceViewModel model)
         {
@@ -89,15 +81,13 @@ namespace Mini_Erp_Using_asp.net.Controllers
             ModelState.AddModelError("", "Not enough stock available for approval. Save as Draft instead.");
             return View(model);
         }
-
-        // ==================== GET: Edit ====================
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
             var invoice = await _unitOfWork.SaleInvoices.GetFirstOrDefaultAsync(
                 i => i.Id == id, "InvoiceItems");
 
-            // Cannot edit if not draft
+            // Restrict edits to draft invoices.
             if (invoice == null || invoice.Status != InvoiceStatus.Draft) return NotFound();
 
             var model = new CreateSalesInvoiceViewModel
@@ -116,8 +106,6 @@ namespace Mini_Erp_Using_asp.net.Controllers
             await LoadDropdowns();
             return View(model);
         }
-
-        // ==================== POST: Edit ====================
         [HttpPost]
         public async Task<IActionResult> Edit(CreateSalesInvoiceViewModel model)
         {
@@ -128,17 +116,17 @@ namespace Mini_Erp_Using_asp.net.Controllers
 
             if (existingInvoice == null || existingInvoice.Status != InvoiceStatus.Draft) return NotFound();
 
-            // 1. Update Header
+
             existingInvoice.CustomerId = model.CustomerId;
             existingInvoice.Status = model.Status;
 
-            // 2. Remove old items
+
             foreach (var oldItem in existingInvoice.InvoiceItems.ToList())
             {
                 _unitOfWork.SalesInvoicesItem.Delete(oldItem);
             }
 
-            // 3. Add new items
+
             decimal total = 0;
             foreach (var newItem in model.Items)
             {
@@ -153,7 +141,7 @@ namespace Mini_Erp_Using_asp.net.Controllers
                     LineTotal = lineTotal
                 });
 
-                // Deduct stock if status changed to Approved during Edit
+                // Apply business rules if the invoice transitions to an approved state.
                 if (model.Status == InvoiceStatus.Approved)
                 {
                     var product = await _unitOfWork.Products.GetByIdAsync(newItem.ProductId);
@@ -175,8 +163,6 @@ namespace Mini_Erp_Using_asp.net.Controllers
             TempData["SuccessMessage"] = "Invoice updated successfully.";
             return RedirectToAction(nameof(Index));
         }
-
-        // ==================== POST: Delete ====================
         [HttpPost]
         public async Task<IActionResult> Delete(int id)
         {
@@ -195,7 +181,7 @@ namespace Mini_Erp_Using_asp.net.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // Helper Method
+
         private async Task LoadDropdowns()
         {
             var customers = await _unitOfWork.Customers.GetAllAsync();

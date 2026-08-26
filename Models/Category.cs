@@ -6,6 +6,6 @@
         public string Name { get; set; }
         public string Description { get; set; }
 
-        public ICollection<Product> Products { get; set; } = new HashSet<Product>();// use hashset bc It prevents duplicate items and provides better performance when searching, adding, and deleting.
+        public ICollection<Product> Products { get; set; } = new HashSet<Product>();// Initialize as a HashSet to prevent duplicate items and improve performance for collections.
     }
 }

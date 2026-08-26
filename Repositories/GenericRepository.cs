@@ -24,13 +24,13 @@ namespace Mini_Erp_Using_asp.net.Repositories
         {
             IQueryable<T> query = _dbSet;
 
-            // Apply filter if provided
+
             if (filter != null)
             {
                 query = query.Where(filter);
             }
 
-            // Include navigation properties for Eager Loading
+            // Include specified navigation properties to avoid N+1 query issues.
             if (includeProperties != null)
             {
                 foreach (var includeProp in includeProperties.Split(new char[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
@@ -39,7 +39,7 @@ namespace Mini_Erp_Using_asp.net.Repositories
                 }
             }
 
-            // AsNoTracking improves performance for read-only queries
+            // Disable tracking for read-only queries to reduce memory overhead and improve performance.
             return await query.AsNoTracking().ToListAsync();
         }
 

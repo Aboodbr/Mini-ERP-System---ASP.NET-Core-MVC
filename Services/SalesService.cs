@@ -15,6 +15,10 @@ namespace Mini_Erp_Using_asp.net.Services
             _unitOfWork = unitOfWork;
         }
 
+        /// <summary>
+        /// Processes a sales invoice and updates the related inventory
+        /// and customer balance within a single transaction.
+        /// </summary>
         public async Task<bool> CreateSalesInvoiceAsync(SaleInvoice invoice)
         {
             decimal totalAmount = 0;
@@ -23,10 +27,10 @@ namespace Mini_Erp_Using_asp.net.Services
             {
                 var product = await _unitOfWork.Products.GetByIdAsync(item.ProductId);
 
-                // Only deduct stock if invoice is Approved
+                // Decrease stock only after validating the requested quantity to prevent inventory from becoming negative.
                 if (invoice.Status == InvoiceStatus.Approved)
                 {
-                    // Check if stock is sufficient
+
                     if (product == null || product.StockQuantity < item.Quantity)
                         return false;
 
@@ -41,10 +45,10 @@ namespace Mini_Erp_Using_asp.net.Services
             invoice.TotalAmount = totalAmount;
             invoice.InvoiceDate = DateTime.Now;
 
-            // Save to memory
+
             await _unitOfWork.SaleInvoices.AddAsync(invoice);
 
-            // Commit all changes to database
+            // Keep invoice creation, stock movement, and account balance updates within the same transaction to guarantee data consistency.
             return await _unitOfWork.CompleteAsync() > 0;
         }
     }

@@ -4,18 +4,18 @@
     {
         public int Id { get; set; }
 
-        // معرف المستخدم الذي قام بالحركة (استخدمنا string لأن Identity تستخدم نصوص للمعرفات)
+        // Captures the identity of the user who initiated the action.
         public string UserId { get; set; }
 
-        public string TableName { get; set; } // اسم الجدول (مثال: Products)
-        public string ActionType { get; set; } // نوع الحركة: Create, Update, Delete
-        public DateTime DateTime { get; set; } = DateTime.Now; // وقت الحركة
+        public string TableName { get; set; } // The name of the database table affected.
+        public string ActionType { get; set; } // The type of database operation (Create, Update, or Delete).
+        public DateTime DateTime { get; set; } = DateTime.Now; // The timestamp when the operation occurred.
 
-        public string PrimaryKey { get; set; } // رقم العنصر المتأثر (مثال: {"Id": 5})
+        public string PrimaryKey { get; set; } // The primary key of the affected entity.
 
-        // سنحفظ القيم القديمة والجديدة على شكل نص (JSON) لسهولة التخزين
+        // Store previous and current entity values as JSON to preserve a complete history of changes while keeping the audit schema flexible.
         public string OldValues { get; set; }
         public string NewValues { get; set; }
-        public string AffectedColumns { get; set; } // الأعمدة التي تم تعديلها فقط
+        public string AffectedColumns { get; set; } // Identifies the specific columns modified during an update operation.
     }
 }

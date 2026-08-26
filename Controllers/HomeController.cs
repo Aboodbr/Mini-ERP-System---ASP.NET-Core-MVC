@@ -20,16 +20,16 @@ namespace Mini_Erp_Using_asp.net.Controllers
 
         public async Task<IActionResult> Index()
         {
-            // 1. جلب البيانات الأساسية
+
             var products = await _unitOfWork.Products.GetAllAsync();
             var customers = await _unitOfWork.Customers.GetAllAsync();
 
-            // جلب الفواتير المعتمدة فقط لأنها هي التي تؤثر مالياً
+            // Calculate totals based only on approved invoices to accurately reflect financial impact.
             var sales = await _unitOfWork.SaleInvoices.GetAllAsync(i => i.Status == InvoiceStatus.Approved, "Customer");
             var purchases = await _unitOfWork.PurchaseInvoices.GetAllAsync(i => i.Status == InvoiceStatus.Approved);
             var returns = await _unitOfWork.SalesReturns.GetAllAsync(i => i.Status == InvoiceStatus.Approved);
 
-            // 2. تعبئة الـ ViewModel
+
             var model = new DashboardViewModel
             {
                 TotalProductsCount = products.Count(),
@@ -39,10 +39,10 @@ namespace Mini_Erp_Using_asp.net.Controllers
                 TotalPurchasesAmount = purchases.Sum(p => p.TotalAmount),
                 TotalReturnsAmount = returns.Sum(r => r.TotalAmount),
 
-                // جلب المنتجات التي رصيدها أقل من 10 للتنبيه
+                // Retrieve items with critically low stock to trigger dashboard alerts.
                 LowStockProducts = products.Where(p => p.StockQuantity < 10).OrderBy(p => p.StockQuantity).ToList(),
 
-                // جلب أحدث 5 فواتير مبيعات
+
                 RecentSales = sales.OrderByDescending(s => s.InvoiceDate).Take(5).ToList()
             };
 

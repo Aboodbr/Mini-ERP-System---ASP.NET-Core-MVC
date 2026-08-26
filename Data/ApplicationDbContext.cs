@@ -56,10 +56,10 @@ namespace Mini_Erp_Usnig_asp.net.Data
 
             var auditEntries = OnBeforeSaveChanges(userId);
 
-            // 2. حفظ التغييرات الأساسية (هنا يتم توليد الـ IDs الجديدة في الداتا بيز)
+            // Execute the initial save to generate database identities for newly added entities.
             var result = await base.SaveChangesAsync(cancellationToken);
 
-            // 3. إذا كان هناك حركات (إضافة) ننتظرها لكي تأخذ الـ ID الجديد
+            // Process audit entries that require newly generated identity values.
             await OnAfterSaveChanges(auditEntries);
 
             return result;
@@ -72,7 +72,7 @@ namespace Mini_Erp_Usnig_asp.net.Data
 
             foreach (var entry in ChangeTracker.Entries())
             {
-                // تجاهل الحركات التي تحدث على جدول الـ AuditLog نفسه أو الكيانات التي لم تتغير
+                // Exclude audit logs and unmodified entities from being tracked.
                 if (entry.Entity is AuditLog || entry.State == EntityState.Detached || entry.State == EntityState.Unchanged)
                     continue;
 
@@ -85,7 +85,7 @@ namespace Mini_Erp_Usnig_asp.net.Data
 
                 foreach (var property in entry.Properties)
                 {
-                    // تجاهل الخصائص التي يتم تجاهلها من الداتا بيز مؤقتاً
+                    // Exclude temporary properties used during object creation.
                     if (property.IsTemporary)
                     {
                         auditEntry.TemporaryProperties.Add(property);
@@ -94,14 +94,14 @@ namespace Mini_Erp_Usnig_asp.net.Data
 
                     string propertyName = property.Metadata.Name;
 
-                    // تخزين المفتاح الأساسي (Primary Key)
+                    // Capture the primary key for reference.
                     if (property.Metadata.IsPrimaryKey())
                     {
                         auditEntry.KeyValues[propertyName] = property.CurrentValue;
                         continue;
                     }
 
-                    // تتبع القيم بناءً على نوع الحركة
+                    // Track property values based on the entity state.
                     switch (entry.State)
                     {
                         case EntityState.Added:
@@ -127,13 +127,13 @@ namespace Mini_Erp_Usnig_asp.net.Data
                 }
             }
 
-            // حفظ التعديلات التي لا تحتوي على قيم مؤقتة (مثل الـ Update والـ Delete)
+            // Commit audit logs for entries that do not rely on database-generated values.
             foreach (var auditEntry in auditEntries.Where(_ => !_.HasTemporaryProperties))
             {
                 AuditLogs.Add(auditEntry.ToAuditLog());
             }
 
-            // إرجاع القائمة التي تحتوي على عمليات الإضافة (التي تنتظر توليد ID)
+            // Return entries requiring database-generated keys to complete auditing.
             return auditEntries.Where(_ => _.HasTemporaryProperties).ToList();
         }
 
@@ -142,7 +142,7 @@ namespace Mini_Erp_Usnig_asp.net.Data
             if (auditEntries == null || auditEntries.Count == 0)
                 return Task.CompletedTask;
 
-            // تحديث المفاتيح الأساسية (Primary Keys) التي تم توليدها للتو
+            // Update audit entries with the newly generated primary keys.
             foreach (var auditEntry in auditEntries)
             {
                 foreach (var prop in auditEntry.TemporaryProperties)
@@ -160,7 +160,7 @@ namespace Mini_Erp_Usnig_asp.net.Data
                 AuditLogs.Add(auditEntry.ToAuditLog());
             }
 
-            // حفظ السجلات النهائية
+            // Finalize audit logs containing updated keys.
             return base.SaveChangesAsync();
         }
     }

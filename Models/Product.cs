@@ -10,7 +10,7 @@
         public decimal SellingPrice { get; set; }
         public int StockQuantity { get; set; }
 
-        public Category Category { get; set; } // To get name of category without join 
-        public int CategoryId { get; set; } //FK
+        public Category Category { get; set; }
+        public int CategoryId { get; set; }
     }
 }
