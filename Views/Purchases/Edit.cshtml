@@ -1,0 +1,181 @@
+﻿@model Mini_Erp_Usnig_asp.net.ViewModels.Purchases.CreatePurchaseInvoiceViewModel
+@using Mini_Erp_Usnig_asp.net.Models
+
+@{
+    ViewData["Title"] = "Edit Purchase Invoice";
+}
+
+<div class="card mt-4">
+    <div class="card-header bg-warning text-dark">
+        <h4>@ViewData["Title"]</h4>
+    </div>
+    <div class="card-body">
+
+        <form asp-action="Edit" method="post" id="invoiceForm">
+
+            <input type="hidden" asp-for="Id" />
+
+            <div asp-validation-summary="All" class="text-danger"></div>
+
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <label class="form-label">Supplier (Vendor)</label>
+                    <select asp-for="SupplierId" asp-items="ViewBag.Suppliers" class="form-control" required>
+                        <option value="">-- Select Supplier --</option>
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Status</label>
+                    <select asp-for="Status" asp-items="Html.GetEnumSelectList<InvoiceStatus>()" class="form-control"></select>
+                </div>
+            </div>
+
+            <hr />
+            <h5 class="mb-3">Purchased Items</h5>
+
+            <table class="table table-bordered table-striped" id="invoiceTable">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Product</th>
+                        <th style="width: 150px;">Quantity</th>
+                        <th style="width: 150px;">Unit Cost</th>
+                        <th style="width: 150px;">Line Total</th>
+                        <th style="width: 100px;">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="itemsBody">
+                    @if (Model.Items != null && Model.Items.Any())
+                    {
+                        int index = 0;
+                        foreach (var item in Model.Items)
+                        {
+                            <tr>
+                                <td>
+                                    <input type="hidden" name="Items.Index" value="@index" />
+                                    <select name="Items[@index].ProductId" class="form-control product-select" required>
+                                        @foreach (var opt in ViewBag.Products as SelectList)
+                                        {
+                                            if (opt.Value == item.ProductId.ToString())
+                                            {
+                                                <option value="@opt.Value" selected>@opt.Text</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@opt.Value">@opt.Text</option>
+                                            }
+                                        }
+                                    </select>
+                                </td>
+                                <td>
+                                    <input type="number" name="Items[@index].Quantity" class="form-control qty-input" value="@item.Quantity" min="1" required />
+                                </td>
+                                <td>
+                                    <input type="number" name="Items[@index].CostPrice" class="form-control price-input" value="@item.CostPrice" step="0.01" required />
+                                </td>
+                                <td>
+                                    <input type="text" class="form-control line-total" readonly value="@(item.Quantity * item.CostPrice)" />
+                                </td>
+                                <td>
+                                    <button type="button" class="btn btn-danger btn-sm remove-row-btn">Delete</button>
+                                </td>
+                            </tr>
+                            index++;
+                        }
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th colspan="3" class="text-end">Grand Total:</th>
+                        <th id="grandTotal" class="text-danger fs-5">0.00</th>
+                        <th></th>
+                    </tr>
+                </tfoot>
+            </table>
+
+            <button type="button" id="addRowBtn" class="btn btn-secondary mb-3">
+                + Add Item
+            </button>
+
+            <hr />
+            <div class="text-end">
+                <button type="submit" class="btn btn-warning btn-lg text-dark">Update Invoice</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<select id="productTemplate" style="display:none;">
+    <option value="">-- Select Product --</option>
+    @if (ViewBag.Products != null)
+    {
+        foreach (var item in ViewBag.Products as SelectList)
+        {
+            <option value="@item.Value">@item.Text</option>
+        }
+    }
+</select>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            let itemIndex = $('#itemsBody tr').length;
+
+            $('#addRowBtn').click(function () {
+                let productOptions = $('#productTemplate').html();
+
+                let newRow = `
+                            <tr>
+                                <td>
+                                    <input type="hidden" name="Items.Index" value="${itemIndex}" />
+                                    <select name="Items[${itemIndex}].ProductId" class="form-control product-select" required>
+                                        ${productOptions}
+                                    </select>
+                                </td>
+                                <td>
+                                    <input type="number" name="Items[${itemIndex}].Quantity" class="form-control qty-input" value="1" min="1" required />
+                                </td>
+                                <td>
+                                    <input type="number" name="Items[${itemIndex}].CostPrice" class="form-control price-input" value="0.00" step="0.01" required />
+                                </td>
+                                <td>
+                                    <input type="text" class="form-control line-total" readonly value="0.00" />
+                                </td>
+                                <td>
+                                    <button type="button" class="btn btn-danger btn-sm remove-row-btn">Delete</button>
+                                </td>
+                            </tr>
+                        `;
+
+                $('#itemsBody').append(newRow);
+                itemIndex++;
+            });
+
+            $(document).on('input', '.qty-input, .price-input', function () {
+                let row = $(this).closest('tr');
+                let qty = parseFloat(row.find('.qty-input').val()) || 0;
+                let price = parseFloat(row.find('.price-input').val()) || 0;
+
+                let lineTotal = qty * price;
+                row.find('.line-total').val(lineTotal.toFixed(2));
+
+                calculateGrandTotal();
+            });
+
+            $(document).on('click', '.remove-row-btn', function () {
+                $(this).closest('tr').remove();
+                calculateGrandTotal();
+            });
+
+            function calculateGrandTotal() {
+                let grandTotal = 0;
+                $('.line-total').each(function () {
+                    grandTotal += parseFloat($(this).val()) || 0;
+                });
+                $('#grandTotal').text(grandTotal.toFixed(2));
+            }
+
+            calculateGrandTotal();
+        });
+    </script>
+}

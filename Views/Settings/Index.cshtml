@@ -1,0 +1,57 @@
+﻿@model IEnumerable<Mini_Erp_Usnig_asp.net.ViewModels.Settings.UserViewModel>
+
+@{
+    ViewData["Title"] = "إدارة المستخدمين والصلاحيات";
+}
+
+<div class="card mt-4 shadow-sm">
+    <div class="card-header bg-dark text-white">
+        <h4 class="mb-0"><i class="bi bi-people-fill"></i> @ViewData["Title"]</h4>
+    </div>
+    <div class="card-body">
+        @if (TempData["SuccessMessage"] != null) { <div class="alert alert-success">@TempData["SuccessMessage"]</div> }
+
+        <table class="table table-hover table-bordered align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>المستخدم (Email)</th>
+                    <th>الصلاحيات الممنوحة (Roles)</th>
+                    <th class="text-center">الإجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model)
+                {
+                    <tr>
+                        <td class="fw-bold">@user.Email</td>
+                        <td>
+                            @if (user.Roles.Any())
+                            {
+                                foreach (var role in user.Roles)
+                                {
+                                    <span class="badge bg-primary me-1 fs-6">@role</span>
+                                }
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">لا توجد صلاحيات</span>
+                            }
+                        </td>
+                        <td class="text-center">
+                            <a asp-action="ManageRoles" asp-route-userId="@user.UserId" class="btn btn-sm btn-warning text-dark fw-bold">
+                                ⚙️ تعديل الصلاحيات
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        
+        <!-- رابط لشاشة التسجيل الافتراضية الخاصة بـ Identity لإنشاء موظفين جدد -->
+        <div class="mt-4">
+            <a href="/Identity/Account/Register" class="btn btn-outline-primary">
+                + إضافة موظف جديد للنظام
+            </a>
+        </div>
+    </div>
+</div>

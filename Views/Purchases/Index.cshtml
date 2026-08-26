@@ -1,0 +1,93 @@
+﻿@model IEnumerable<Mini_Erp_Usnig_asp.net.Models.PurchaseInvoice>
+@using Mini_Erp_Usnig_asp.net.Models
+
+@{
+    ViewData["Title"] = "Purchase Invoices";
+}
+
+<div class="card mt-4 shadow-sm">
+    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+        <h4 class="mb-0"><i class="bi bi-cart-check"></i> Purchase Invoices Log</h4>
+        <a asp-action="Create" class="btn btn-success">
+            + Create New Invoice
+        </a>
+    </div>
+    
+    <div class="card-body">
+        
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+        }
+
+        <div class="table-responsive">
+            <table class="table table-hover table-bordered align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Invoice #</th>
+                        <th>Date</th>
+                        <th>Supplier</th>
+                        <th>Total Amount</th>
+                        <th>Status</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">No purchase invoices found.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="fw-bold"># @item.Id</td>
+                                <td>@item.InvoiceDate.ToString("yyyy-MM-dd HH:mm")</td>
+                                <td>@item.Supplier?.Name</td>
+                                <td class="text-danger fw-bold">@item.TotalAmount.ToString("N2")</td>
+                                <td>
+                                    @if (item.Status == InvoiceStatus.Approved)
+                                    {
+                                        <span class="badge bg-success">Approved</span>
+                                    }
+                                    else if (item.Status == InvoiceStatus.Draft)
+                                    {
+                                        <span class="badge bg-secondary">Draft</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">Cancelled</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info text-white">View</a>
+                                    
+                                    @if (item.Status == InvoiceStatus.Draft)
+                                    {
+                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Edit</a>
+                                        
+                                        <form asp-action="Delete" asp-route-id="@item.Id" method="post" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this invoice?');">
+                                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <button class="btn btn-sm btn-secondary" disabled>Edit</button>
+                                        <button class="btn btn-sm btn-secondary" disabled>Delete</button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

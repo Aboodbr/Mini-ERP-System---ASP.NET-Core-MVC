@@ -1,0 +1,59 @@
+﻿@model Mini_Erp_Usnig_asp.net.Models.PurchaseReturn
+@{
+    ViewData["Title"] = "إيصال مرتجع مشتريات";
+}
+
+<div class="card mt-4 shadow-sm invoice-print">
+    <div class="card-body p-5">
+        <div class="row mb-4">
+            <div class="col-sm-6">
+                <h2 class="text-primary fw-bold">NourTech ERP</h2>
+                <div class="text-muted">إدارة المشتريات والمخازن</div>
+            </div>
+            <div class="col-sm-6 text-end">
+                <h3 class="text-danger fw-bold">إيصال مرتجع مشتريات</h3>
+                <div><strong>رقم المرتجع:</strong> #@Model.Id</div>
+                <div><strong>التاريخ:</strong> @Model.InvoiceDate.ToString("yyyy-MM-dd")</div>
+            </div>
+        </div>
+
+        <div class="row border-top border-bottom py-3 mb-4 bg-light">
+            <div class="col-md-12">
+                <h5 class="text-muted mb-1">مرتجع إلى المورد:</h5>
+                <div class="fw-bold fs-5">@Model.Supplier?.Name</div>
+            </div>
+        </div>
+
+        <table class="table table-striped table-bordered text-center">
+            <thead class="table-dark">
+                <tr><th>#</th><th>المنتج</th><th>الكمية</th><th>سعر الإرجاع</th><th>الإجمالي</th></tr>
+            </thead>
+            <tbody>
+                @{
+                    int counter = 1;
+                }
+                @foreach (var item in Model.ReturnItems)
+                {
+                    <tr>
+                        <td>@(counter++)</td>
+                        <td>@item.Product?.Name</td>
+                        <td>@item.Quantity</td>
+                        <td>@item.ReturnPrice.ToString("N2")</td>
+                        <td>@item.LineTotal.ToString("N2")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <div class="row justify-content-end mt-4">
+            <div class="col-sm-4 text-end">
+                <h4 class="fw-bold">إجمالي المرتجع: <span class="text-danger">@Model.TotalAmount.ToString("N2") ج.م</span></h4>
+            </div>
+        </div>
+
+        <div class="text-center mt-5 d-print-none">
+            <button onclick="window.print()" class="btn btn-secondary btn-lg px-5"><i class="bi bi-printer"></i> طباعة الإيصال</button>
+            <a asp-action="Index" class="btn btn-outline-dark btn-lg ms-2">العودة للقائمة</a>
+        </div>
+    </div>
+</div>

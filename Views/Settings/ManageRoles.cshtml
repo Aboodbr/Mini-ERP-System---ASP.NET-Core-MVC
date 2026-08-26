@@ -1,0 +1,37 @@
+﻿@model Mini_Erp_Usnig_asp.net.ViewModels.Settings.ManageUserRolesViewModel
+
+@{
+    ViewData["Title"] = "تعديل صلاحيات: " + Model.UserName;
+}
+
+<div class="card mt-4 shadow-sm" style="max-width: 600px; margin: auto;">
+    <div class="card-header bg-warning text-dark">
+        <h4 class="mb-0"><i class="bi bi-shield-lock"></i> @ViewData["Title"]</h4>
+    </div>
+    <div class="card-body p-4">
+        <form asp-action="ManageRoles" method="post">
+            <input type="hidden" asp-for="UserId" />
+
+            <h5 class="mb-4 text-muted">اختر الصلاحيات التي تريد منحها لهذا الموظف:</h5>
+
+            @for (int i = 0; i < Model.Roles.Count; i++)
+            {
+                <div class="form-check form-switch mb-3 fs-5">
+                    <input type="hidden" asp-for="@Model.Roles[i].RoleName" />
+
+                    <input class="form-check-input" type="checkbox" asp-for="@Model.Roles[i].IsSelected" id="role_@i">
+
+                    <label class="form-check-label fw-bold" for="role_@i">
+                        @Model.Roles[i].RoleName
+                    </label>
+                </div>
+            }
+
+            <hr class="mt-4" />
+            <div class="text-end">
+                <a asp-action="Index" class="btn btn-secondary me-2">إلغاء</a>
+                <button type="submit" class="btn btn-success">حفظ الصلاحيات</button>
+            </div>
+        </form>
+    </div>
+</div>

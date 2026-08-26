@@ -1,0 +1,31 @@
+﻿@using Microsoft.AspNetCore.Identity
+@inject SignInManager<IdentityUser> SignInManager
+@inject UserManager<IdentityUser> UserManager
+
+<ul class="navbar-nav ms-auto">
+    <!-- ms-auto لدفعه لأقصى اليسار في التصميم العربي -->
+    @if (SignInManager.IsSignedIn(User))
+    {
+        <li class="nav-item d-flex align-items-center me-3">
+            <a class="nav-link text-white fw-bold bg-secondary bg-opacity-25 rounded px-3" asp-area="Identity" asp-page="/Account/Manage/Index" title="إدارة الحساب">
+                <i class="bi bi-person-circle text-warning fs-5 align-middle"></i>
+                مرحباً، @User.Identity?.Name!.Split('@')[0] 
+            </a>
+        </li>
+        <li class="nav-item d-flex align-items-center">
+            <form class="form-inline m-0" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })" method="post">
+                <button type="submit" class="btn btn-outline-danger btn-sm fw-bold px-3 py-1 rounded-pill">
+                    <i class="bi bi-box-arrow-right"></i> تسجيل الخروج
+                </button>
+            </form>
+        </li>
+    }
+    else
+    {
+        <li class="nav-item">
+            <a class="btn btn-primary fw-bold rounded-pill px-4" asp-area="Identity" asp-page="/Account/Login">
+                <i class="bi bi-box-arrow-in-right"></i> تسجيل الدخول
+            </a>
+        </li>
+    }
+</ul>

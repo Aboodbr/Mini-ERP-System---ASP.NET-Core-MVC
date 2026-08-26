@@ -1,0 +1,37 @@
+﻿@model Mini_Erp_Usnig_asp.net.Models.Supplier
+@{
+    ViewData["Title"] = Model?.Id == 0 ? "إضافة مورد جديد" : "تعديل بيانات المورد";
+}
+
+<div class="card mt-4 shadow-sm" style="max-width: 600px; margin: auto;">
+    <div class="card-header bg-primary text-white"><h4 class="mb-0"><i class="bi bi-person-lines-fill"></i> @ViewData["Title"]</h4></div>
+    <div class="card-body p-4">
+        <form asp-action="@(Model?.Id == 0 ? "Create" : "Edit")" method="post">
+            @if (Model?.Id > 0)
+            {
+                <input type="hidden" asp-for="Id" />
+            }
+            <div class="mb-3">
+                <label class="form-label fw-bold">اسم المورد</label>
+                <input asp-for="Name" class="form-control" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-bold">رقم الهاتف</label>
+                <input asp-for="PhoneNumber" class="form-control" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-bold">العنوان</label>
+                <textarea asp-for="Address" class="form-control" rows="2"></textarea>
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-bold">الرصيد الافتتاحي (له/عليه)</label>
+                <input asp-for="Balance" type="number" step="0.01" class="form-control" required />
+            </div>
+            <hr class="mt-4" />
+            <div class="text-end">
+                <a asp-action="Index" class="btn btn-secondary me-2">إلغاء</a>
+                <button type="submit" class="btn btn-primary fw-bold">حفظ البيانات</button>
+            </div>
+        </form>
+    </div>
+</div>

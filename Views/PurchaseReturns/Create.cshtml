@@ -1,0 +1,52 @@
+﻿@model Mini_Erp_Usnig_asp.net.ViewModels.PurchaseReturns.CreatePurchaseReturnViewModel
+
+<div class="card mt-4 shadow-sm">
+    <div class="card-header bg-danger text-white"><h4 class="mb-0">إنشاء فاتورة مرتجع مشتريات</h4></div>
+    <div class="card-body">
+        <form asp-action="Create" method="post" id="returnForm">
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="fw-bold">المورد</label>
+                    <select asp-for="SupplierId" asp-items="ViewBag.Suppliers" class="form-select" required>
+                        <option value="">-- اختر المورد --</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="fw-bold">حالة الفاتورة</label>
+                    <select asp-for="Status" class="form-select">
+                        <option value="0">مسودة (لا تؤثر على المخزون)</option>
+                        <option value="1">معتمدة (تخصم من المخزون)</option>
+                    </select>
+                </div>
+            </div>
+
+            <table class="table table-bordered mt-4" id="itemsTable">
+                <thead class="table-light">
+                    <tr><th>المنتج</th><th>الكمية المرتجعة</th><th>سعر الإرجاع</th><th><button type="button" class="btn btn-sm btn-success" onclick="addRow()">+ إضافة</button></th></tr>
+                </thead>
+                <tbody>
+                    <!-- ديناميكي بالجافاسكربت -->
+                </tbody>
+            </table>
+
+            <button type="submit" class="btn btn-danger px-5 mt-3 fw-bold">حفظ المرتجع</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let index = 0;
+        function addRow() {
+            let row = `<tr>
+                        <td><select name="Items[${index}].ProductId" class="form-select" required>@Html.Raw(new SelectList(ViewBag.Products.Items, "Id", "Name").Select(i => $"<option value='{i.Value}'>{i.Text}</option>").Aggregate((a, b) => a + b))</select></td>
+                        <td><input type="number" name="Items[${index}].Quantity" class="form-control" value="1" min="1" required /></td>
+                        <td><input type="number" name="Items[${index}].ReturnCost" class="form-control" step="0.01" required /></td>
+                        <td><button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('tr').remove()">حذف</button></td>
+                    </tr>`;
+            $("#itemsTable tbody").append(row);
+            index++;
+        }
+        $(document).ready(() => addRow());
+    </script>
+}

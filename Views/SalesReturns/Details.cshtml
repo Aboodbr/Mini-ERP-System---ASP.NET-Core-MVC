@@ -1,0 +1,71 @@
+﻿@model Mini_Erp_Usnig_asp.net.Models.SalesReturn
+
+@{
+    ViewData["Title"] = "Sales Return #" + Model.Id;
+}
+
+<div class="card mt-4 shadow-sm invoice-print">
+    <div class="card-body p-5">
+        <div class="row mb-4">
+            <div class="col-sm-6">
+                <h2 class="text-primary">AMC Appliances</h2>
+                <div>10th of Ramadan City, Industrial Zone</div>
+            </div>
+            <div class="col-sm-6 text-end">
+                <h3 class="text-danger">SALES RETURN RECEIPT</h3>
+                <div><strong>Return #:</strong> @Model.Id</div>
+                <div><strong>Date:</strong> @Model.InvoiceDate.ToString("yyyy-MM-dd HH:mm")</div>
+                <div><strong>Status:</strong> @Model.Status</div>
+            </div>
+        </div>
+
+        <div class="row border-top border-bottom py-3 mb-4">
+            <div class="col-md-12">
+                <h5 class="text-muted mb-1">Returned From (Customer):</h5>
+                <div class="fw-bold fs-5">@Model.Customer.Name</div>
+                <div>@Model.Customer.Address</div>
+            </div>
+        </div>
+
+        <table class="table table-striped">
+            <thead class="table-dark">
+                <tr>
+                    <th>#</th>
+                    <th>Product</th>
+                    <th>Qty</th>
+                    <th>Return Price</th>
+                    <th>Line Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{ int counter = 1; }
+                @foreach (var item in Model.ReturnItems)
+                {
+                <tr>
+                    <td>@(counter++)</td>
+                    <td>@item.Product.Name</td>
+                    <td>@item.Quantity</td>
+                    <td>@item.ReturnPrice.ToString("N2")</td>
+                    <td>@item.LineTotal.ToString("N2")</td>
+                </tr>
+                }
+            </tbody>
+        </table>
+
+        <div class="row justify-content-end mt-4">
+            <div class="col-sm-4 text-end">
+                <table class="table table-borderless">
+                    <tr class="border-top border-dark">
+                        <td class="fw-bold fs-5">Total Refund:</td>
+                        <td class="fw-bold fs-5 text-primary">@Model.TotalAmount.ToString("N2") EGP</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="text-center mt-5 d-print-none">
+            <button onclick="window.print()" class="btn btn-primary btn-lg px-5">Print Receipt</button>
+            <a asp-action="Index" class="btn btn-secondary btn-lg">Back to List</a>
+        </div>
+    </div>
+</div>

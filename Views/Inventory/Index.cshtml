@@ -1,0 +1,92 @@
+﻿@model IEnumerable<Mini_Erp_Usnig_asp.net.Models.Product>
+
+@{
+    ViewData["Title"] = "إدارة المخزون";
+}
+
+<div class="card mt-4 shadow-sm">
+    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+        <h4 class="mb-0"><i class="bi bi-box-seam"></i> جرد المخزون الحالي</h4>
+        <a asp-action="Create" class="btn btn-success fw-bold">
+            <i class="bi bi-plus-lg"></i> إضافة صنف جديد
+        </a>
+    </div>
+    <div class="card-body">
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <div class="table-responsive">
+            <table class="table table-hover table-bordered align-middle text-center">
+                <thead class="table-light">
+                    <tr>
+                        <th>كود الصنف (SKU)</th>
+                        <th>اسم المنتج</th>
+                        <th>التصنيف</th>
+
+                        <!-- 🔒 إخفاء رأس أعمدة الأسعار عن غير المدير -->
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <th>سعر التكلفة</th>
+                            <th>سعر البيع</th>
+                        }
+
+                        <th>الرصيد الفعلي</th>
+                        <th>حالة المخزون</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr><td colspan="8" class="text-center py-4 text-muted">لا توجد أصناف مسجلة في المخزن.</td></tr>
+                    }
+                    else
+                    {
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="fw-bold">@item.SKU</td>
+                                <td>@item.Name</td>
+                                <td>@item.Category?.Name</td>
+
+                                <!-- 🔒 إخفاء قيم الأسعار عن غير المدير -->
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <td class="text-danger fw-bold">@item.CostPrice.ToString("N2")</td>
+                                    <td class="text-success fw-bold">@item.SellingPrice.ToString("N2")</td>
+                                }
+
+                                <td class="fs-5 fw-bold">@item.StockQuantity</td>
+                                <td>
+                                    @if (item.StockQuantity == 0)
+                                    {
+                                        <span class="badge bg-danger fs-6">نفد من المخزن</span>
+                                    }
+                                    else if (item.StockQuantity < 10)
+                                    {
+                                        <span class="badge bg-warning text-dark fs-6">نواقص</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success fs-6">رصيد آمن</span>
+                                    }
+                                </td>
+                                <td>
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning fw-bold">
+                                        <i class="bi bi-pencil"></i> تعديل
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

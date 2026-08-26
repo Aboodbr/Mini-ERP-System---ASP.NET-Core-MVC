@@ -1,0 +1,221 @@
+﻿@model IEnumerable<Mini_Erp_Usnig_asp.net.Models.AuditLog>
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "تتبع حركات النظام";
+    int currentPage = ViewBag.CurrentPage;
+    int totalPages = ViewBag.TotalPages;
+    var usersDict = ViewBag.UsersDict as Dictionary<string, string> ?? new Dictionary<string, string>();
+
+    // 1. قاموس ترجمة أسماء الحقول
+    Dictionary<string, string> fieldNamesAr = new Dictionary<string, string>
+    {
+        {"Id", "رقم السجل"},
+        {"Name", "الاسم"},
+        {"SKU", "كود الصنف"},
+        {"CostPrice", "سعر التكلفة"},
+        {"SellingPrice", "سعر البيع"},
+        {"StockQuantity", "رصيد المخزن"},
+        {"Quantity", "الكمية"},
+        {"LineTotal", "الإجمالي الفرعي"},
+        {"TotalAmount", "الإجمالي الكلي"},
+        {"Status", "حالة الفاتورة"},
+        {"InvoiceDate", "تاريخ الفاتورة"},
+        {"ReturnDate", "تاريخ المرتجع"},
+        {"CategoryId", "رقم التصنيف"},
+        {"SupplierId", "رقم المورد"},
+        {"CustomerId", "رقم العميل"},
+        {"ProductId", "رقم المنتج"},
+        {"PurchaseInvoiceId", "رقم فاتورة المشتريات"},
+        {"SalesInvoiceId", "رقم فاتورة المبيعات"}
+    };
+
+    string TranslateKey(string key) => fieldNamesAr.ContainsKey(key) ? fieldNamesAr[key] : key;
+
+    // 2. دالة لتهيئة القيم (تواريخ، حالات)
+    string FormatValue(string key, string val)
+    {
+        if (string.IsNullOrWhiteSpace(val) || val == "null") return "فارغ";
+
+        // ترجمة حالة الفاتورة
+        if (key == "Status")
+        {
+            if (val == "0") return "مسودة";
+            if (val == "1") return "معتمدة";
+            if (val == "2") return "ملغاة";
+        }
+
+        // تنظيف شكل التاريخ الطويل
+        if (val.Contains("T") && DateTime.TryParse(val, out DateTime dt))
+        {
+            return dt.ToString("yyyy-MM-dd HH:mm");
+        }
+
+        return val;
+    }
+
+    Dictionary<string, string> ParseJsonToDict(string jsonStr)
+    {
+        if (string.IsNullOrWhiteSpace(jsonStr) || jsonStr == "{}" || jsonStr == "[]") return null;
+        try
+        {
+            return JsonSerializer.Deserialize<Dictionary<string, object>>(jsonStr)
+                   .ToDictionary(k => k.Key, v => v.Value?.ToString() ?? "فارغ");
+        }
+        catch { return null; }
+    }
+}
+
+<div class="card mt-4 shadow-sm">
+    <div class="card-header bg-dark text-white">
+        <h4 class="mb-0"><i class="bi bi-search"></i> تتبع حركة المواد (Audit Log)</h4>
+    </div>
+
+    <!-- فورم البحث المحسن -->
+    <div class="card-body border-bottom bg-light">
+        <form asp-action="Index" method="get" class="row g-3 align-items-end">
+            <div class="col-md-8">
+                <label class="form-label fw-bold text-primary">اختر المادة لعرض حركاتها</label>
+                <select name="productId" class="form-select form-select-lg" asp-items="ViewBag.Products">
+                    <option value="">-- عرض كل الحركات لجميع الجداول --</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold">
+                    <i class="bi bi-filter"></i> بحث وتصفية
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div class="card-body p-0 table-responsive">
+        <table class="table table-hover align-middle mb-0" style="font-size: 0.95rem;">
+            <thead class="table-secondary">
+                <tr>
+                    <th>الوقت والتاريخ</th>
+                    <th>المستخدم</th>
+                    <th>نوع الحركة</th>
+                    <th>التفاصيل القديمة (قبل)</th>
+                    <th>التفاصيل الجديدة (بعد)</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="5" class="text-center py-5 text-muted fw-bold">لا توجد حركات مسجلة.</td></tr>
+                }
+                else
+                {
+                    foreach (var log in Model)
+                    {
+                        // جلب اسم المستخدم من القاموس
+                        string displayUser = usersDict.ContainsKey(log.UserId) ? usersDict[log.UserId].Split('@')[0] : "النظام";
+
+                        <tr>
+                            <td class="text-nowrap text-muted"><i class="bi bi-clock"></i> @log.DateTime.ToString("yyyy-MM-dd HH:mm")</td>
+
+                            <!-- عرض اسم المستخدم بدلاً من الـ ID -->
+                            <td class="fw-bold text-primary">
+                                <i class="bi bi-person-circle"></i> @displayUser
+                            </td>
+
+                            <td>
+                                @if (log.ActionType == "Create")
+                                {
+                                    <span class="badge bg-success px-3 py-2">إضافة <i class="bi bi-plus"></i></span>
+                                }
+                                else if (log.ActionType == "Delete")
+                                {
+                                    <span class="badge bg-danger px-3 py-2">حذف <i class="bi bi-trash"></i></span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark px-3 py-2">تعديل <i class="bi bi-pencil"></i></span>
+                                }
+                            </td>
+
+                            <!-- القيم القديمة مترجمة -->
+                            <td>
+                                @{
+                                    var oldVals = ParseJsonToDict(log.OldValues);
+                                }
+                                @if (oldVals != null)
+                                {
+                                    <ul class="list-unstyled mb-0">
+                                        @foreach (var kvp in oldVals)
+                                        {
+                                            <li class="border-bottom pb-1 mb-1">
+                                                <span class="fw-bold text-secondary">@TranslateKey(kvp.Key):</span>
+                                                <span class="text-danger text-decoration-line-through">@FormatValue(kvp.Key, kvp.Value)</span>
+                                            </li>
+                                        }
+                                    </ul>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">- لا توجد بيانات سابقة -</span>
+                                }
+                            </td>
+
+                            <!-- القيم الجديدة مترجمة -->
+                            <td>
+                                @{
+                                    var newVals = ParseJsonToDict(log.NewValues);
+                                }
+                                @if (newVals != null)
+                                {
+                                    <ul class="list-unstyled mb-0">
+                                        @foreach (var kvp in newVals)
+                                        {
+                                            <li class="border-bottom pb-1 mb-1">
+                                                <span class="fw-bold text-secondary">@TranslateKey(kvp.Key):</span>
+                                                <span class="text-success fw-bold">@FormatValue(kvp.Key, kvp.Value)</span>
+                                            </li>
+                                        }
+                                    </ul>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">- لا توجد بيانات جديدة -</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (totalPages > 1)
+    {
+        <div class="card-footer bg-white d-flex justify-content-center py-3">
+            <nav aria-label="Page navigation">
+                <ul class="pagination mb-0">
+                    <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-productId="@ViewBag.CurrentProductId" asp-route-page="@(currentPage - 1)">السابق</a>
+                    </li>
+                    @for (int i = 1; i <= totalPages; i++)
+                    {
+                        <li class="page-item @(i == currentPage ? "active" : "")">
+                            <a class="page-link" asp-action="Index" asp-route-productId="@ViewBag.CurrentProductId" asp-route-page="@i">@i</a>
+                        </li>
+                    }
+                    <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-productId="@ViewBag.CurrentProductId" asp-route-page="@(currentPage + 1)">التالي</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            var selectedProduct = '@ViewBag.CurrentProductId';
+            if (selectedProduct) {
+                $("select[name='productId']").val(selectedProduct);
+            }
+        });
+    </script>
+}

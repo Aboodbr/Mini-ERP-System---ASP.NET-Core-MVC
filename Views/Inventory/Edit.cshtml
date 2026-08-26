@@ -1,0 +1,97 @@
+﻿@model Mini_Erp_Usnig_asp.net.Models.Product
+
+@{
+    ViewData["Title"] = Model?.Id == 0 ? "إضافة صنف جديد" : "تعديل بيانات الصنف";
+}
+
+<div class="card mt-4 shadow-sm" style="max-width: 800px; margin: auto;">
+    <div class="card-header @(Model?.Id == 0 ? "bg-success" : "bg-warning text-dark") text-white">
+        <h4 class="mb-0">
+            <i class="bi @(Model?.Id == 0 ? "bi-plus-circle" : "bi-pencil-square")"></i> @ViewData["Title"]
+        </h4>
+    </div>
+    <div class="card-body p-4">
+        <form asp-action="@(Model?.Id == 0 ? "Create" : "Edit")" method="post">
+
+            @if (Model?.Id > 0)
+            {
+                <input type="hidden" asp-for="Id" />
+            }
+
+            <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">اسم المنتج</label>
+                    <input asp-for="Name" class="form-control" required placeholder="مثال: ثلاجة 18 قدم..." />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-bold">كود الصنف (SKU)</label>
+                    <input asp-for="SKU" class="form-control" required placeholder="مثال: REF-18-001" />
+                    <span asp-validation-for="SKU" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-12">
+                    <label class="form-label fw-bold">التصنيف (القسم)</label>
+                    <select asp-for="CategoryId" asp-items="ViewBag.Categories" class="form-select" required>
+                        <option value="">-- اختر تصنيف المنتج --</option>
+                    </select>
+                    <span asp-validation-for="CategoryId" class="text-danger"></span>
+                </div>
+            </div>
+
+            <!-- 🌟 حقل الوصف الذي تم إضافته -->
+            <div class="row mb-3">
+                <div class="col-md-12">
+                    <label class="form-label fw-bold">وصف المنتج</label>
+                    <textarea asp-for="Description" class="form-control" rows="2" placeholder="اكتب وصفاً أو ملاحظات عن المنتج..." required></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="row mb-3 bg-light p-3 rounded border">
+                @if (User.IsInRole("Admin"))
+                {
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold text-danger">سعر التكلفة</label>
+                        <input asp-for="CostPrice" type="number" step="0.01" class="form-control" required />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold text-success">سعر البيع</label>
+                        <input asp-for="SellingPrice" type="number" step="0.01" class="form-control" required />
+                    </div>
+                }
+                else
+                {
+                    <input type="hidden" asp-for="CostPrice" value="0" />
+                    <input type="hidden" asp-for="SellingPrice" value="0" />
+                    <div class="col-md-8 text-muted align-self-center">
+                        <i class="bi bi-info-circle"></i> يتم تحديد الأسعار بواسطة قسم الإدارة.
+                    </div>
+                }
+
+                <div class="col-md-4">
+                    <label class="form-label fw-bold text-primary">الرصيد الفعلي</label>
+                    <input asp-for="StockQuantity" type="number" class="form-control" required />
+                </div>
+            </div>
+
+            <hr class="mt-4" />
+            <div class="text-end">
+                <a asp-action="Index" class="btn btn-secondary me-2 px-4">إلغاء</a>
+                <button type="submit" class="btn @(Model?.Id == 0 ? "btn-success" : "btn-warning") px-4 fw-bold">
+                    @(Model?.Id == 0 ? "حفظ وإضافة" : "حفظ التعديلات")
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
