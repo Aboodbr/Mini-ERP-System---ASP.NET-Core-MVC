@@ -29,7 +29,7 @@
                         <th>اسم المنتج</th>
                         <th>التصنيف</th>
 
-                        <!-- 🔒 إخفاء رأس أعمدة الأسعار عن غير المدير -->
+
                         @if (User.IsInRole("Admin"))
                         {
                             <th>سعر التكلفة</th>
@@ -55,7 +55,7 @@
                                 <td>@item.Name</td>
                                 <td>@item.Category?.Name</td>
 
-                                <!-- 🔒 إخفاء قيم الأسعار عن غير المدير -->
+
                                 @if (User.IsInRole("Admin"))
                                 {
                                     <td class="text-danger fw-bold">@item.CostPrice.ToString("N2")</td>

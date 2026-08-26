@@ -15,6 +15,10 @@ namespace Mini_Erp_Using_asp.net.Services
             _unitOfWork = unitOfWork;
         }
 
+        /// <summary>
+        /// Processes a purchase invoice and updates the related inventory
+        /// and product cost within a single transaction.
+        /// </summary>
         public async Task<bool> CreatePurchaseInvoiceAsync(PurchaseInvoice invoice)
         {
             decimal totalAmount = 0;
@@ -23,34 +27,34 @@ namespace Mini_Erp_Using_asp.net.Services
             {
                 var product = await _unitOfWork.Products.GetByIdAsync(item.ProductId);
 
-                // Senior Business Rule: Only increase stock if invoice is Approved
+                // A completed purchase increases inventory quantity. These operations must remain atomic.
                 if (invoice.Status == InvoiceStatus.Approved)
                 {
                     if (product != null)
                     {
-                        // 1. Increase the stock quantity
+
                         product.StockQuantity += item.Quantity;
 
-                        // 2. Update the product's cost price to the latest purchase price (Pro ERP trick)
+                        // Update the product cost to reflect the latest acquisition price.
                         product.CostPrice = item.CostPrice;
 
                         _unitOfWork.Products.Update(product);
                     }
                 }
 
-                // Calculate line total (Quantity * CostPrice)
+
                 item.LineTotal = item.Quantity * item.CostPrice;
                 totalAmount += item.LineTotal;
             }
 
-            // Update header info
+
             invoice.TotalAmount = totalAmount;
             invoice.InvoiceDate = DateTime.Now;
 
-            // Save to memory
+
             await _unitOfWork.PurchaseInvoices.AddAsync(invoice);
 
-            // Commit all changes to database in a single transaction
+            // Execute the inventory update and invoice creation within the same transaction to prevent partial business operations.
             return await _unitOfWork.CompleteAsync() > 0;
         }
     }

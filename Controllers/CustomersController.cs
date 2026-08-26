@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Mini_Erp_Usnig_asp.net.Controllers
 {
-    [Authorize(Roles = "Admin, Sales")] // 🔒 حماية للمبيعات والإدارة
+    [Authorize(Roles = "Admin, Sales")] // Restrict access to users with sales or administrative privileges.
     public class CustomersController : Controller
     {
         private readonly IUnitOfWork _unitOfWork;

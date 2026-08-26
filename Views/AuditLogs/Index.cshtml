@@ -71,7 +71,7 @@
         <h4 class="mb-0"><i class="bi bi-search"></i> تتبع حركة المواد (Audit Log)</h4>
     </div>
 
-    <!-- فورم البحث المحسن -->
+
     <div class="card-body border-bottom bg-light">
         <form asp-action="Index" method="get" class="row g-3 align-items-end">
             <div class="col-md-8">
@@ -114,7 +114,7 @@
                         <tr>
                             <td class="text-nowrap text-muted"><i class="bi bi-clock"></i> @log.DateTime.ToString("yyyy-MM-dd HH:mm")</td>
 
-                            <!-- عرض اسم المستخدم بدلاً من الـ ID -->
+
                             <td class="fw-bold text-primary">
                                 <i class="bi bi-person-circle"></i> @displayUser
                             </td>
@@ -134,7 +134,7 @@
                                 }
                             </td>
 
-                            <!-- القيم القديمة مترجمة -->
+
                             <td>
                                 @{
                                     var oldVals = ParseJsonToDict(log.OldValues);
@@ -157,7 +157,7 @@
                                 }
                             </td>
 
-                            <!-- القيم الجديدة مترجمة -->
+
                             <td>
                                 @{
                                     var newVals = ParseJsonToDict(log.NewValues);

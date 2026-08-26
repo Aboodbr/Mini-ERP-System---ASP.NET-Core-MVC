@@ -14,7 +14,7 @@
 
     <div class="card-body">
 
-        <!-- Success or Error Messages -->
+
         @if (TempData["SuccessMessage"] != null)
         {
             <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -59,7 +59,7 @@
                                 <td>@item.Customer?.Name</td>
                                 <td class="text-success fw-bold">@item.TotalAmount.ToString("N2")</td>
                                 <td>
-                                    <!-- Status Badges -->
+
                                     @if (item.Status == InvoiceStatus.Approved)
                                     {
                                         <span class="badge bg-success">Approved</span>
@@ -78,7 +78,7 @@
                                         View/Print
                                     </a>
 
-                                    <!-- Business Rule: Only Draft invoices can be edited or deleted -->
+
                                     @if (item.Status == InvoiceStatus.Draft)
                                     {
                                         <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning text-dark">

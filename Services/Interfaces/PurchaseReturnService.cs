@@ -19,10 +19,10 @@ namespace Mini_Erp_Using_asp.net.Services
             {
                 var product = await _unitOfWork.Products.GetByIdAsync(item.ProductId);
 
-                // القاعدة المعكوسة: اعتماد مرتجع المشتريات = نقص المخزون
+                // Returned quantities are deducted from inventory to reverse the stock movement created by the original purchase transaction.
                 if (purchaseReturn.Status == InvoiceStatus.Approved && product != null)
                 {
-                    product.StockQuantity -= item.Quantity; // خصم من المخزون
+                    product.StockQuantity -= item.Quantity;
                     _unitOfWork.Products.Update(product);
                 }
                 item.LineTotal = item.Quantity * item.ReturnPrice;

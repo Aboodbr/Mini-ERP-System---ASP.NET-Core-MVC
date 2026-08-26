@@ -13,10 +13,10 @@
 
         <form asp-action="Create" method="post" id="invoiceForm">
 
-            <!-- Validation Summary -->
+
             <div asp-validation-summary="All" class="text-danger"></div>
 
-            <!-- Header Info -->
+
             <div class="row mb-4">
                 <div class="col-md-4">
                     <label class="form-label">Customer</label>
@@ -34,7 +34,7 @@
             <hr />
             <h5 class="mb-3">Invoice Items</h5>
 
-            <!-- Items Table -->
+
             <table class="table table-bordered table-striped" id="invoiceTable">
                 <thead class="table-dark">
                     <tr>
@@ -46,7 +46,7 @@
                     </tr>
                 </thead>
                 <tbody id="itemsBody">
-                    <!-- Javascript will inject rows here -->
+
                 </tbody>
                 <tfoot>
                     <tr>
@@ -69,7 +69,7 @@
     </div>
 </div>
 
-<!-- Hidden template for JS to copy product options -->
+
 <select id="productTemplate" style="display:none;">
     <option value="">-- Select Product --</option>
     @if (ViewBag.Products != null)
@@ -93,7 +93,7 @@
                 let newRow = `
                             <tr>
                                 <td>
-                                    <!-- Hidden Index is CRITICAL for model binding in lists -->
+
                                     <input type="hidden" name="Items.Index" value="${itemIndex}" />
                                     <select name="Items[${itemIndex}].ProductId" class="form-control product-select" required>
                                         ${productOptions}

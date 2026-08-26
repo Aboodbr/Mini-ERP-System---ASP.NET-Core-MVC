@@ -21,17 +21,13 @@ namespace Mini_Erp_Using_asp.net.Controllers
             _purchaseService = purchaseService;
             _unitOfWork = unitOfWork;
         }
-
-        // ==================== GET: Index ====================
         [HttpGet]
         public async Task<IActionResult> Index()
         {
-            // Eager loading Supplier data
+
             var invoices = await _unitOfWork.PurchaseInvoices.GetAllAsync(includeProperties: "Supplier");
             return View(invoices.OrderByDescending(i => i.InvoiceDate));
         }
-
-        // ==================== GET: Details ====================
         [HttpGet]
         public async Task<IActionResult> Details(int id)
         {
@@ -45,16 +41,12 @@ namespace Mini_Erp_Using_asp.net.Controllers
             if (invoice == null) return NotFound();
             return View(invoice);
         }
-
-        // ==================== GET: Create ====================
         [HttpGet]
         public async Task<IActionResult> Create()
         {
             await LoadDropdowns();
             return View(new CreatePurchaseInvoiceViewModel());
         }
-
-        // ==================== POST: Create ====================
         [HttpPost]
         public async Task<IActionResult> Create(CreatePurchaseInvoiceViewModel model)
         {
@@ -73,7 +65,7 @@ namespace Mini_Erp_Using_asp.net.Controllers
                 {
                     ProductId = i.ProductId,
                     Quantity = i.Quantity,
-                    CostPrice = i.CostPrice // تكلفة الشراء
+                    CostPrice = i.CostPrice
                 }).ToList()
             };
 
@@ -89,15 +81,13 @@ namespace Mini_Erp_Using_asp.net.Controllers
             ModelState.AddModelError("", "Error occurred while saving the invoice.");
             return View(model);
         }
-
-        // ==================== GET: Edit ====================
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
             var invoice = await _unitOfWork.PurchaseInvoices.GetFirstOrDefaultAsync(
                 i => i.Id == id, "InvoiceItems");
 
-            // Only Draft invoices can be edited
+            // Prevent modification of approved invoices to maintain data integrity.
             if (invoice == null || invoice.Status != InvoiceStatus.Draft) return NotFound();
 
             var model = new CreatePurchaseInvoiceViewModel
@@ -116,8 +106,6 @@ namespace Mini_Erp_Using_asp.net.Controllers
             await LoadDropdowns();
             return View(model);
         }
-
-        // ==================== POST: Edit ====================
         [HttpPost]
         public async Task<IActionResult> Edit(CreatePurchaseInvoiceViewModel model)
         {
@@ -128,17 +116,17 @@ namespace Mini_Erp_Using_asp.net.Controllers
 
             if (existingInvoice == null || existingInvoice.Status != InvoiceStatus.Draft) return NotFound();
 
-            // 1. Update Header
+
             existingInvoice.SupplierId = model.SupplierId;
             existingInvoice.Status = model.Status;
 
-            // 2. Remove old items
+
             foreach (var oldItem in existingInvoice.InvoiceItems.ToList())
             {
                 _unitOfWork.PurchaseInvoicesItem.Delete(oldItem);
             }
 
-            // 3. Add new items and calculate total
+
             decimal total = 0;
             foreach (var newItem in model.Items)
             {
@@ -155,7 +143,7 @@ namespace Mini_Erp_Using_asp.net.Controllers
             }
             existingInvoice.TotalAmount = total;
 
-            // 4. If status changed to Approved during Edit, delegate to the Service to handle stock/cost updates
+            // Delegate processing to the service layer if the invoice state transitions to approved.
             if (existingInvoice.Status == InvoiceStatus.Approved)
             {
                 var success = await _purchaseService.CreatePurchaseInvoiceAsync(existingInvoice);
@@ -168,15 +156,13 @@ namespace Mini_Erp_Using_asp.net.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            // If it remains Draft, just save normal updates
+
             _unitOfWork.PurchaseInvoices.Update(existingInvoice);
             await _unitOfWork.CompleteAsync();
 
             TempData["SuccessMessage"] = "Invoice updated successfully.";
             return RedirectToAction(nameof(Index));
         }
-
-        // ==================== POST: Delete ====================
         [HttpPost]
         public async Task<IActionResult> Delete(int id)
         {
@@ -195,7 +181,7 @@ namespace Mini_Erp_Using_asp.net.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // Helper Method
+
         private async Task LoadDropdowns()
         {
             var suppliers = await _unitOfWork.Suppliers.GetAllAsync();

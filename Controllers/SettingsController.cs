@@ -66,7 +66,7 @@ namespace Mini_Erp_Using_asp.net.Controllers
                 model.Roles.Add(new RoleSelectionViewModel
                 {
                     RoleName = role.Name,
-                    IsSelected = userRoles.Contains(role.Name) // إذا كان يمتلكها، نعلم عليها بالصح
+                    IsSelected = userRoles.Contains(role.Name)
                 });
             }
 
@@ -80,7 +80,7 @@ namespace Mini_Erp_Using_asp.net.Controllers
             var user = await _userManager.FindByIdAsync(model.UserId);
             if (user == null) return NotFound();
 
-            // جلب الصلاحيات القديمة وحذفها
+            // Clear existing role assignments before applying the updated selection.
             var currentRoles = await _userManager.GetRolesAsync(user);
             var removeResult = await _userManager.RemoveFromRolesAsync(user, currentRoles);
 

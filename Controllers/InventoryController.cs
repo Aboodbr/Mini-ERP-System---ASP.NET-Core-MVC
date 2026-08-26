@@ -16,29 +16,23 @@ namespace Mini_Erp_Usnig_asp.net.Controllers
         {
             _unitOfWork = unitOfWork;
         }
-
-        // ==================== GET: Index ====================
         [HttpGet]
         public async Task<IActionResult> Index()
         {
             var products = await _unitOfWork.Products.GetAllAsync(includeProperties: "Category");
             return View(products);
         }
-
-        // ==================== GET: Create ====================
         [HttpGet]
         public async Task<IActionResult> Create()
         {
             await LoadCategories();
             return View(new Product());
         }
-
-        // ==================== POST: Create ====================
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Product model)
         {
-            // 🌟 السطر السحري لتجاهل فحص الكائن
+            // Exclude navigation properties from model validation.
             ModelState.Remove("Category");
 
             if (ModelState.IsValid)
@@ -53,8 +47,6 @@ namespace Mini_Erp_Usnig_asp.net.Controllers
             await LoadCategories();
             return View(model);
         }
-
-        // ==================== GET: Edit ====================
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
@@ -64,13 +56,11 @@ namespace Mini_Erp_Usnig_asp.net.Controllers
             await LoadCategories();
             return View(product);
         }
-
-        // ==================== POST: Edit ====================
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(Product model)
         {
-            // 🌟 السطر السحري لتجاهل فحص الكائن
+            // Exclude navigation properties from model validation.
             ModelState.Remove("Category");
 
             if (ModelState.IsValid)
@@ -85,9 +75,7 @@ namespace Mini_Erp_Usnig_asp.net.Controllers
             await LoadCategories();
             return View(model);
         }
-
-        // ==================== Helper Method ====================
-        private async Task LoadCategories()
+private async Task LoadCategories()
         {
             var categories = await _unitOfWork.Categories.GetAllAsync();
             ViewBag.Categories = new SelectList(categories, "Id", "Name");
